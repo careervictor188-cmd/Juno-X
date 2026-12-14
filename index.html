@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 省钱小票 · 把一个岗位交给 agent，三年能省多少？</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="index.html">AI 省钱小票</a>
+  <div class="nav-links">
+    <a href="index.html" class="on">计算器</a>
+    <a href="atlas.html">岗位地图</a>
+    <a href="methods.html">方法论</a>
+    <a href="manifesto.html">我的 FDE 宣言 →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="tag">FDE · AI 落地 ROI 计算器 · v3</div>
+  <h1>把一个岗位的重复工作交给 agent，<br/>三年能帮老板<em>省多少钱</em>？</h1>
+  <p class="sub">选岗位，勾流程，调参数，打出一张 ROI 小票。<br/>数字对得上，才值得做成深度案例；对不上，就当练手，别超过一天。</p>
+  <div class="hero-stats" id="heroStats"></div>
+</header>
+<div class="ticker" id="ticker" aria-label="所有岗位的 AI 可接手比例"></div>
+
+<main class="layout">
+  <section class="panel">
+
+    <div class="block">
+      <div class="step-title"><span>01</span> 选择行业</div>
+      <div class="chips" id="industries"></div>
+    </div>
+
+    <div class="block">
+      <div class="step-title"><span>02</span> 选择岗位 <small>进度条表示这个岗位有多少工作时间可以交给 agent</small></div>
+      <div class="roles" id="roles"></div>
+    </div>
+
+    <div class="block">
+      <div class="step-title"><span>03</span> 勾选要交给 agent 的流程 <small>自动化比例 = 原型可行度 × 数据就绪度 × 风险系数，可以改任一项，也可以直接手填</small></div>
+      <div class="tasks" id="tasks"></div>
+      <div class="custom-row">
+        <input id="customName" placeholder="+ 添加一个你客户自己的流程，比如“周报汇总”" />
+        <button class="btn small" id="addCustom">添加</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="step-title"><span>04</span> 调整参数</div>
+      <div class="groups">
+        <div class="group">
+          <h4>👥 人力</h4>
+          <div class="row"><label>岗位人数 <output id="o-people"></output></label><input type="range" id="people" min="1" max="200" step="1" /></div>
+          <div class="row"><label>税前月薪 <output id="o-salary"></output></label><input type="range" id="salary" min="5000" max="80000" step="500" /></div>
+          <div class="row"><label>用工成本系数（社保、公积金、福利、工位） <output id="o-k"></output></label><input type="range" id="k" min="1.0" max="2.0" step="0.05" /></div>
+          <div class="row"><label>人工复核占用（agent 产出后，人检查要花的时间） <output id="o-review"></output></label><input type="range" id="review" min="0" max="50" step="5" /></div>
+          <div class="row"><label>员工实际采纳率（真正每天在用的人） <output id="o-adopt"></output></label><input type="range" id="adopt" min="10" max="100" step="5" /></div>
+          <div class="row"><label>省下的时间能变成钱的比例 <output id="o-realize"></output></label><input type="range" id="realize" min="10" max="100" step="5" />
+            <div class="hint">省下的时间不等于省下的钱。只有少招人、少加班或者转去做更值钱的事，才算真的省了钱。</div></div>
+        </div>
+        <div class="group">
+          <h4>📈 质量与增收</h4>
+          <div class="row"><label>每月因差错造成的损失 <output id="o-errLoss"></output></label><input type="range" id="errLoss" min="0" max="200000" step="2000" /></div>
+          <div class="row"><label>agent 能减少的差错 <output id="o-errCut"></output></label><input type="range" id="errCut" min="0" max="90" step="5" /></div>
+          <div class="row"><label>响应更快带来的每月增收 <output id="o-rev"></output></label><input type="range" id="rev" min="0" max="300000" step="2000" /></div>
+          <div class="row"><label>上线爬坡期（几个月后才能达到满效） <output id="o-ramp"></output></label><input type="range" id="ramp" min="0" max="12" step="1" /></div>
+        </div>
+        <div class="group">
+          <h4>🛠 交付与运行成本</h4>
+          <div class="row"><label>一次性交付费用（FDE 报价） <output id="o-build"></output></label><input type="range" id="build" min="10000" max="800000" step="5000" /></div>
+          <div class="row"><label>每年维护费用（占交付费的比例） <output id="o-maint"></output></label><input type="range" id="maint" min="0" max="40" step="5" /></div>
+          <div class="row"><label>每天调用 agent 的次数 <output id="o-calls"></output></label><input type="range" id="calls" min="10" max="20000" step="10" /></div>
+          <div class="row"><label>每次调用消耗的 token <output id="o-tokens"></output></label><input type="range" id="tokens" min="1" max="100" step="1" /></div>
+          <div class="row">
+            <label>模型档位 <output id="o-tier"></output></label>
+            <div class="seg" id="tier">
+              <button data-v="3">轻量</button><button data-v="25">均衡</button><button data-v="120">旗舰</button>
+            </div>
+            <div class="hint">按每百万 token 约 ¥3 / ¥25 / ¥120 估算，实际价格以模型厂商报价为准</div>
+          </div>
+          <div class="row"><label>服务器与其他 SaaS 费用 <output id="o-server"></output></label><input type="range" id="server" min="0" max="30000" step="100" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="step-title"><span>05</span> 落地方案 <small>这个岗位具体怎么用 AI，一步步迭代上线</small></div>
+      <div class="playbook" id="playbook"></div>
+    </div>
+
+    <div class="block">
+      <div class="step-title"><span>06</span> 成本拆解</div>
+      <div class="breakdown" id="breakdown"></div>
+    </div>
+
+    <div class="block">
+      <div class="step-title"><span>07</span> 一句话讲给老板听 <small>可以直接复制，发朋友圈或者给客户</small></div>
+      <div class="pitch" id="pitch"></div>
+      <button class="btn small" id="copyPitch">复制这句话</button>
+    </div>
+  </section>
+
+  <aside class="receipt-wrap">
+    <div class="printer" aria-hidden="true"><span class="led"></span><span class="slot"></span><span class="brandmark">FDE·PRINT</span></div>
+    <div class="paper"><div class="receipt" id="receipt"></div></div>
+    <div class="actions">
+      <button class="btn" id="random">🎲 随机抽一个</button>
+      <button class="btn" id="shareLink">🔗 复制链接</button>
+      <button class="btn primary" onclick="window.print()">🧾 打印</button>
+    </div>
+  </aside>
+</main>
+
+<footer>估算口径：每月 174 个工作小时、每年 52 周、每月 22 个工作日；爬坡期内收益和调用量按线性增长计算。<br/>这些数字是估算，用来开启一场对话，不是合同。</footer>
+
+<footer class="author">
+  <div class="author-card">
+    <div class="avatar">J</div>
+    <div class="who">
+      <b>Juno</b>
+      <p>2025 年毕业 · 上海交通大学数学科学学院 &amp; 新加坡国立大学数学系</p>
+      <p>2025–2026 · 百亿量化私募 · 量化分析师</p>
+      <p class="now">现在：探索 FDE，把 AI 交付进真实行业</p>
+    </div>
+    <div class="links"><a href="manifesto.html">我的 FDE 宣言 →</a><a href="https://github.com/careervictor188-cmd/Juno-X" target="_blank" rel="noopener">GitHub 源码 ↗</a><span>开源 · MIT License</span></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<script src="data.js"></script>
+<script src="roadmap.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

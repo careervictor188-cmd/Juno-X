@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>岗位地图 · AI 能接手每个岗位多少工作</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .doc { max-width: 1040px; margin: 0 auto; padding: 0 28px 100px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 30px; }
+  @media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  .tile { background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; padding: 18px; }
+  .tile.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .tile b { font-family: var(--mono); font-size: 34px; font-weight: 800; display: block; line-height: 1.1; }
+  .tile.dark b { color: #ff8a65; }
+  .tile span { font-size: 12.5px; color: var(--muted); line-height: 1.5; display: block; margin-top: 6px; }
+  .tile.dark span { color: #b5ae9f; }
+
+  .bar-ctrl { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 42px 0 14px; }
+  .bar-ctrl .seg { width: auto; }
+  .bar-ctrl .seg button { padding: 7px 14px; white-space: nowrap; }
+
+  .atlas { background: var(--paper); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px 22px 22px; position: relative; }
+  .axis, .arow { display: grid; grid-template-columns: 210px 1fr 54px; gap: 14px; align-items: center; }
+  .axis { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  .axis .scale { position: relative; height: 16px; }
+  .axis .scale span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .group-h { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--muted); margin: 14px 0 4px; }
+  .arow { padding: 4px 0; text-decoration: none; border-radius: 8px; transition: background .15s; }
+  .arow:hover { background: #f1ece1; }
+  .arow .lab { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arow .lab small { color: var(--muted); margin-right: 6px; }
+  .track { position: relative; height: 16px; }
+  .track .guide { position: absolute; top: -4px; bottom: -4px; border-left: 1px dashed #d9d2c3; }
+  .track .fill { position: absolute; left: 0; top: 2px; height: 12px; border-radius: 0 4px 4px 0; transition: width .6s cubic-bezier(.2,.8,.2,1); }
+  .b0 { background: #f3b49f; } .b1 { background: #ec7a55; } .b2 { background: #b8341a; }
+  .arow .val { font-family: var(--mono); font-size: 13px; font-weight: 700; text-align: right; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 16px; }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 10px; border-radius: 2px; }
+  .atip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.6; width: 260px; display: none; box-shadow: 0 16px 30px -12px #0008; }
+  .atip b { font-size: 13.5px; }
+  .atip .tr { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 11.5px; color: #d8d2c4; }
+  .atip .tr span:first-child { font-family: var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .atip .go { color: #ff8a65; margin-top: 6px; }
+  @media (max-width: 700px) { .axis, .arow { grid-template-columns: 120px 1fr 44px; gap: 8px; } }
+
+  h2 { font-size: clamp(24px, 3vw, 32px); letter-spacing: -.02em; margin: 70px 0 10px; }
+  p.body { font-size: 15.5px; line-height: 1.85; color: #3a3731; max-width: 760px; }
+  .arch { display: grid; gap: 6px; margin-top: 18px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 18px; padding: 18px 22px; }
+  .arch-row { display: grid; grid-template-columns: 130px 1fr 120px; gap: 14px; align-items: center; font-size: 13.5px; }
+  .arch-row .stack { display: flex; height: 14px; gap: 2px; }
+  .arch-row .stack i { border-radius: 2px; }
+  .arch-row .stack .done { background: var(--ink); }
+  .arch-row .stack .left { background: #ece6d8; }
+  .arch-row .n { font-family: var(--mono); font-size: 12px; text-align: right; color: var(--muted); }
+  .arch-row .n b { color: var(--ink); }
+  @media (max-width: 700px) { .arch-row { grid-template-columns: 90px 1fr 90px; gap: 8px; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="index.html">AI 省钱小票</a>
+  <div class="nav-links">
+    <a href="index.html">← 计算器</a>
+    <a href="atlas.html" class="on">岗位地图</a>
+    <a href="methods.html">方法论</a>
+    <a href="manifesto.html">我的 FDE 宣言</a>
+  </div>
+</nav>
+
+<div class="doc">
+  <header class="hero" style="padding-left:0;padding-right:0">
+    <div class="tag">ATLAS · 岗位地图</div>
+    <h1>哪些岗位会被 AI <em>重塑</em>得最快？</h1>
+    <p class="sub">把计算器里的每个岗位放在同一张图上，按“AI 可接手的工作时间比例”排序。点任意一行，直接打开它的省钱小票。</p>
+    <div class="tiles" id="tiles"></div>
+  </header>
+
+  <div class="bar-ctrl">
+    <div class="seg" id="filter"><button data-f="-1" class="on">全部</button><button data-f="2">高度自动化</button><button data-f="1">重塑型</button><button data-f="0">增强型</button></div>
+    <div class="seg" id="sort"><button data-s="rank" class="on">按比例排序</button><button data-s="ind">按行业分组</button></div>
+  </div>
+  <div class="atlas" id="atlas"></div>
+  <div class="legend">
+    <span><i class="b0"></i>增强型 &lt; 25%</span><span><i class="b1"></i>重塑型 25–50%</span><span><i class="b2"></i>高度自动化 ≥ 50%</span>
+    <span>虚线：25% 和 50% 分档线 · 比例 = Σ(每周小时 × 自动化比例) ÷ 40h，<a href="methods.html#calc">算法 →</a></span>
+  </div>
+
+  <h2>所有岗位的工作时间里，哪类任务最先被接手？</h2>
+  <p class="body">把 38 个岗位、109 个流程的工时按任务原型加总：黑色是 agent 能接手的小时，浅色是仍然需要人做的。左边越长，说明这类任务在各行业越普遍；黑色占比越高，越适合作为 FDE 的第一个切入点。</p>
+  <div class="arch" id="arch"></div>
+</div>
+
+<div class="atip" id="atip"></div>
+
+<footer class="author">
+  <div class="author-card">
+    <div class="avatar">J</div>
+    <div class="who">
+      <b>Juno</b>
+      <p>2025 年毕业 · 上海交通大学数学科学学院 &amp; 新加坡国立大学数学系</p>
+      <p>2025–2026 · 百亿量化私募 · 量化分析师</p>
+      <p class="now">现在：探索 FDE，把 AI 交付进真实行业</p>
+    </div>
+    <div class="links"><a href="manifesto.html">我的 FDE 宣言 →</a><a href="https://github.com/careervictor188-cmd/Juno-X" target="_blank" rel="noopener">GitHub 源码 ↗</a><span>开源 · MIT License</span></div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+  const rows = [];
+  DATA.forEach((d, i) => d.roles.forEach((r, j) => {
+    const ts = r.t.map(([name, h, type, risk, data]) => ({ name, h, type, a: autoRate(type, risk, data) }));
+    const e = Math.min(100, ts.reduce((s, t) => s + t.h * t.a / 100, 0) / 40 * 100);
+    rows.push({ i, j, d, r, ts, e, b: e < 25 ? 0 : e < 50 ? 1 : 2 });
+  }));
+
+  // 统计卡片
+  const avg = rows.reduce((s, x) => s + x.e, 0) / rows.length;
+  const cnt = [0, 1, 2].map(b => rows.filter(x => x.b === b).length);
+  const best = [...rows].sort((a, b) => b.e - a.e)[0];
+  document.getElementById("tiles").innerHTML = `
+    <div class="tile dark"><b>${avg.toFixed(0)}%</b><span>${rows.length} 个岗位的平均可接手比例</span></div>
+    <div class="tile"><b>${cnt[1]}</b><span>个岗位属于“重塑型”：人从做事转向审核和判断</span></div>
+    <div class="tile"><b>${cnt[2]}</b><span>个岗位属于“高度自动化”，最高的是${best.d.emoji} ${best.r.r}（${best.e.toFixed(0)}%）</span></div>
+    <div class="tile"><b>${cnt[0]}</b><span>个岗位属于“增强型”：AI 主要是助手</span></div>`;
+
+  // 主图
+  let filter = -1, sort = "rank";
+  const MAXP = 70; // 横轴上限 70%，让差异看得清
+  const pos = p => p / MAXP * 100;
+  function draw() {
+    const list = rows.filter(x => filter < 0 || x.b === filter);
+    const axis = `<div class="axis"><span>岗位</span><div class="scale">${[0, 10, 25, 50, 70].map(p => `<span style="left:${pos(p)}%">${p}%</span>`).join("")}</div><span style="text-align:right">比例</span></div>`;
+    const row = x => `<a class="arow" href="index.html#i=${x.i}&r=${x.j}" data-k="${x.i}-${x.j}">
+        <span class="lab"><small>${x.d.emoji} ${x.d.name}</small>${x.r.r}</span>
+        <span class="track"><span class="guide" style="left:${pos(25)}%"></span><span class="guide" style="left:${pos(50)}%"></span><span class="fill b${x.b}" style="width:0" data-w="${Math.min(100, pos(x.e))}"></span></span>
+        <span class="val">${x.e.toFixed(0)}%</span></a>`;
+    let html = axis;
+    if (sort === "rank") html += [...list].sort((a, b) => b.e - a.e).map(row).join("");
+    else DATA.forEach((d, i) => { const g = list.filter(x => x.i === i).sort((a, b) => b.e - a.e); if (g.length) html += `<div class="group-h">${d.emoji} ${d.name}</div>` + g.map(row).join(""); });
+    if (!list.length) html += `<p class="hint">这个档位没有岗位。</p>`;
+    const el = document.getElementById("atlas");
+    el.innerHTML = html;
+    requestAnimationFrame(() => el.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"));
+    el.querySelectorAll(".arow").forEach(a => {
+      const x = rows.find(r => `${r.i}-${r.j}` === a.dataset.k);
+      a.onmousemove = e => showTip(e, x);
+      a.onmouseleave = () => tip.style.display = "none";
+    });
+  }
+  const tip = document.getElementById("atip");
+  function showTip(e, x) {
+    tip.innerHTML = `<b>${x.d.emoji} ${x.d.name} · ${x.r.r}</b> — ${x.e.toFixed(0)}%<div style="margin:6px 0 4px;border-top:1px solid #ffffff22"></div>` +
+      x.ts.map(t => `<div class="tr"><span>${t.name}</span><span>${t.h}h × ${t.a}%</span></div>`).join("") +
+      `<div class="go">点击打开它的省钱小票 →</div>`;
+    tip.style.display = "block";
+    const w = 260, h = tip.offsetHeight;
+    tip.style.left = Math.min(innerWidth - w - 12, e.clientX + 16) + "px";
+    tip.style.top = Math.min(innerHeight - h - 12, e.clientY + 14) + "px";
+  }
+  document.querySelectorAll("#filter button").forEach(b => b.onclick = () => { filter = +b.dataset.f; document.querySelectorAll("#filter button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+  document.querySelectorAll("#sort button").forEach(b => b.onclick = () => { sort = b.dataset.s; document.querySelectorAll("#sort button").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+  draw();
+
+  // 任务原型工时汇总（按每人每周小时，不乘人数，避免被大岗位主导）
+  const agg = {};
+  rows.forEach(x => x.ts.forEach(t => { const g = agg[t.type] ||= { h: 0, a: 0 }; g.h += t.h; g.a += t.h * t.a / 100; }));
+  const amax = Math.max(...Object.values(agg).map(g => g.h));
+  document.getElementById("arch").innerHTML = Object.entries(agg).sort((a, b) => b[1].a - a[1].a).map(([k, g]) =>
+    `<div class="arch-row"><span>${ARCHETYPES[k].name}</span>
+      <span class="stack" title="共 ${g.h} 小时/周，其中 agent 可接手 ${g.a.toFixed(0)} 小时"><i class="done" style="width:${g.a / amax * 100}%"></i><i class="left" style="width:${(g.h - g.a) / amax * 100}%"></i></span>
+      <span class="n"><b>${g.a.toFixed(0)}h</b> / ${g.h}h</span></div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方法论 · AI 能接手多少工作，怎么算、怎么做</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .doc { max-width: 980px; margin: 0 auto; padding: 0 28px 100px; }
+  .toc { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; }
+  .toc a { text-decoration: none; border: 1.5px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+  .toc a:hover { background: var(--ink); color: var(--paper); }
+  section { padding-top: 72px; scroll-margin-top: 50px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--muted); margin-bottom: 14px; }
+  h2 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; letter-spacing: -.02em; margin-bottom: 18px; }
+  h2 em { font-style: normal; color: var(--accent); }
+  h3 { font-size: 18px; margin: 34px 0 12px; }
+  p.body { font-size: 16px; line-height: 1.85; color: #3a3731; max-width: 760px; margin-bottom: 12px; }
+  .formula-card { background: var(--ink); color: var(--paper); border-radius: 18px; padding: 24px 26px; font-family: var(--mono); font-size: 15px; line-height: 2; margin: 18px 0; overflow-x: auto; }
+  .formula-card .c { color: #9a9385; }
+  .formula-card .hl { color: #ff8a65; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; background: var(--paper); border-radius: 14px; overflow: hidden; font-size: 13.5px; border: 1.5px solid var(--line); }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.6; }
+  th { background: #f1ece1; font-size: 12.5px; color: #4a463f; }
+  td.num { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+  td .ex { color: var(--muted); font-size: 12px; }
+  .bar { display: inline-block; height: 8px; border-radius: 4px; background: var(--accent); vertical-align: middle; margin-right: 8px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+  .steps { display: grid; gap: 10px; counter-reset: s; margin-top: 10px; }
+  .step { display: grid; grid-template-columns: 54px 1fr; gap: 14px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 18px; counter-increment: s; }
+  .step::before { content: counter(s, decimal-leading-zero); font-family: var(--mono); font-size: 24px; font-weight: 800; color: var(--accent); }
+  .step b { font-size: 16px; display: block; margin-bottom: 4px; }
+  .step p { font-size: 14px; line-height: 1.7; color: #4a463f; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  @media (max-width: 760px) { .modes { grid-template-columns: 1fr; } }
+  .mode { border-radius: 14px; padding: 16px; border: 1.5px solid var(--ink); background: var(--paper); }
+  .mode:nth-child(3) { background: var(--ink); color: var(--paper); }
+  .mode:nth-child(3) p { color: #d8d2c4; }
+  .mode b { font-size: 16px; } .mode p { font-size: 13.5px; line-height: 1.7; margin-top: 6px; color: #4a463f; }
+  .fixes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; font-size: 14px; }
+  .fixes span { background: var(--paper); border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+  .fixes i { font-style: normal; color: var(--muted); }
+  .radar { display: grid; gap: 14px; margin-top: 16px; }
+  .ring { border-radius: 18px; padding: 20px 22px; border: 1.5px solid var(--line); background: var(--paper); }
+  .ring.adopt { border-color: var(--good); }
+  .ring.trial { border-color: #b45309; }
+  .ring.assess { border-color: var(--accent); border-style: dashed; }
+  .ring h4 { font-size: 16px; margin-bottom: 12px; display: flex; gap: 10px; align-items: baseline; }
+  .ring h4 small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .item b { font-size: 14px; } .item p { font-size: 13px; color: #4a463f; line-height: 1.6; margin-top: 2px; }
+  .callout { border-left: 4px solid var(--accent); background: var(--paper); padding: 16px 20px; border-radius: 0 14px 14px 0; font-size: 15px; line-height: 1.8; margin: 18px 0; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="index.html">AI 省钱小票</a>
+  <div class="nav-links">
+    <a href="index.html">← 计算器</a>
+    <a href="atlas.html">岗位地图</a>
+    <a href="methods.html" class="on">方法论</a>
+    <a href="manifesto.html">我的 FDE 宣言</a>
+  </div>
+</nav>
+
+<div class="doc">
+  <header class="hero" style="padding-left:0;padding-right:0">
+    <div class="tag">METHOD · 公开全部算法</div>
+    <h1>AI 能接手一个岗位多少工作？<br/><em>怎么算</em>，又<em>怎么做</em>。</h1>
+    <p class="sub">计算器里的每一个数字都来自这一页的公式。没有黑箱：你可以不同意某个系数，但能清楚知道它在哪、改了会怎样。</p>
+    <div class="toc"><a href="#calc">① 计算方法</a><a href="#archetypes">② 11 类任务原型</a><a href="#roi">③ 从工时到钱</a><a href="#iterate">④ 迭代方法</a><a href="#radar">⑤ 技术雷达</a><a href="#limits">⑥ 局限</a></div>
+  </header>
+
+  <section id="calc">
+    <div class="eyebrow">01 / 计算方法</div>
+    <h2>不按岗位算，<em>按任务算</em>。</h2>
+    <p class="body">“AI 会不会取代会计？”这个问题太粗，没法回答。会计的工作可以拆成“发票核对”“对账”“凭证录入”，每一项能被 AI 接手的程度完全不同。所以计算分三步：<b>把岗位拆成任务 → 给每个任务打分 → 按时间加权汇总</b>。</p>
+
+    <div class="formula-card">
+      <span class="c">// 第一步：单个任务的自动化比例</span><br/>
+      <span class="hl">自动化比例 a</span> = 原型技术可行度 T × 数据就绪系数 D × 风险系数 R <span class="c">（四舍五入到 5%）</span><br/><br/>
+      <span class="c">// 第二步：岗位层面</span><br/>
+      <span class="hl">岗位 AI 可接手比例</span> = Σ（任务每周小时 h × a） ÷ 40 小时<br/><br/>
+      <span class="c">// 第三步：真正省下的时间</span><br/>
+      <span class="hl">实际省下工时/年</span> = 人数 × Σ(h × a) × (1 − 人工复核占比) × 员工采纳率 × 52 周
+    </div>
+
+    <h3>举个例子：教培行业的学科老师</h3>
+    <table id="example"></table>
+
+    <h3>数据就绪系数 D：数据在哪、长什么样</h3>
+    <div class="grid2">
+      <table>
+        <tr><th>数据状态</th><th>系数</th><th>说明</th></tr>
+        <tr><td>已数字化</td><td class="num">× 1.00</td><td>在系统、数据库或规范的电子文档里</td></tr>
+        <tr><td>半结构化</td><td class="num">× 0.90</td><td>散落在邮件、聊天记录、扫描件、Excel 里</td></tr>
+        <tr><td>纸质 / 口头</td><td class="num">× 0.75</td><td>要先拍照、录音或手工录入才能用</td></tr>
+      </table>
+      <table>
+        <tr><th>风险等级</th><th>系数</th><th>说明</th></tr>
+        <tr><td>低风险</td><td class="num">× 1.00</td><td>出错了改一下就行，比如文案、内部通知</td></tr>
+        <tr><td>中风险</td><td class="num">× 0.85</td><td>出错会影响客户或产生小额损失</td></tr>
+        <tr><td>高风险</td><td class="num">× 0.65</td><td>涉及医疗、法律、合规、资金，错一次代价很大</td></tr>
+      </table>
+    </div>
+
+    <h3>岗位分档</h3>
+    <table>
+      <tr><th>AI 可接手比例</th><th>类型</th><th>意味着什么</th></tr>
+      <tr><td class="num">&lt; 25%</td><td><b>增强型</b></td><td>AI 是助手。岗位还在，人会更快、更少加班。</td></tr>
+      <tr><td class="num">25% – 50%</td><td><b>重塑型</b></td><td>岗位内容明显变化：人从“做”转向“审”和“判断”，技能要求随之改变。</td></tr>
+      <tr><td class="num">≥ 50%</td><td><b>高度自动化</b></td><td>同样的工作量需要的人会明显减少，剩下的人负责例外处理和质量把关。</td></tr>
+    </table>
+    <div class="callout">注意分母是 40 小时的整个工作周，不只是计算器里列出的那几个流程。一个岗位还有开会、沟通、临时任务等没列出来的时间，所以多数岗位落在 20%–50% 之间，这和目前行业里的主流判断一致：<b>大多数岗位是被重塑，而不是被整体取代</b>。</div>
+  </section>
+
+  <section id="archetypes">
+    <div class="eyebrow">02 / 任务原型</div>
+    <h2>11 类任务原型，<br/>决定了技术可行度 T 的上限。</h2>
+    <p class="body">T 是“数据齐全、低风险”的理想情况下，agent 能接手的比例。它来自两个判断：这类任务的输入输出是否明确，以及出错之后能否被低成本地发现。</p>
+    <table id="archTable"></table>
+  </section>
+
+  <section id="roi">
+    <div class="eyebrow">03 / 从工时到钱</div>
+    <h2>省下的时间，<br/><em>不等于</em>省下的钱。</h2>
+    <div class="formula-card">
+      时薪 = 月薪 × 用工成本系数 ÷ 174 小时<br/>
+      <span class="hl">人力节省/月</span> = 实际省下工时/年 ÷ 12 × 时薪 × <span class="hl">变现比例</span><br/>
+      差错节省/月 = 每月差错损失 × agent 减少的差错比例<br/>
+      <span class="hl">月收益</span> = 人力节省 + 差错节省 + 增收<br/><br/>
+      API 成本/月 = 每天调用次数 × 22 天 × 每次 token 数 × 每百万 token 单价<br/>
+      维护/月 = 交付费 × 年维护比例 ÷ 12<br/>
+      <span class="hl">月成本</span> = API + 服务器 + 维护<br/><br/>
+      <span class="c">// 爬坡：第 m 个月的效果系数 f = min(1, m ÷ 爬坡月数)</span><br/>
+      累计现金流[m] = 累计现金流[m−1] + 月收益 × f − (API × f + 服务器 + 维护)<br/>
+      累计现金流[0] = −交付费<br/>
+      <span class="hl">回本周期</span> = 累计现金流第一次 ≥ 0 的月份（线性插值）<br/>
+      <span class="hl">三年 ROI</span> = 累计现金流[36] ÷ 三年总投入
+    </div>
+    <p class="body"><b>变现比例</b>是整个模型里最重要、也最常被忽略的参数。省下的 1000 小时，只有在“少招一个人、少加班、或者把人调去做更值钱的事”时才变成钱。如果省下的时间被摸鱼消化掉了，账面上的节省就是零。FDE 交付时要和老板一起回答：<b>省下的时间去哪了？</b></p>
+  </section>
+
+  <section id="iterate">
+    <div class="eyebrow">04 / 迭代方法</div>
+    <h2>agent 不是一次做对的，<br/>是用 <em>eval</em> 迭代出来的。</h2>
+    <p class="body">这套流程和量化回测是一个思路：先定基准，用固定的样本集评测，每次只改一个变量，看指标有没有变好。</p>
+    <div class="steps">
+      <div class="step"><div><b>定基线</b><p>上线前先测人工的现状：每件耗时多少、准确率多少、每月多少件。没有基线，就没有“前后对比”，也就没有案例。</p></div></div>
+      <div class="step"><div><b>建黄金测试集</b><p>收集 50–100 条真实样本，并配上人工给出的标准答案。覆盖常见情况，也要包含 10–20% 的难例和边界情况。</p></div></div>
+      <div class="step"><div><b>最小可用版本</b><p>一个提示词 + 一个模型 + 结构化输出，先跑通。第一版不追求聪明，追求可评测。</p></div></div>
+      <div class="step"><div><b>跑评测，做误差分析</b><p>把错的样本逐条看一遍，归类：没理解需求 / 检索没找到 / 编造事实 / 格式错误 / 规则缺失。先修出现最多的那一类。</p></div></div>
+      <div class="step"><div><b>对症修复</b><p>按成本从低到高尝试（见下方），每次只改一个地方，改完全量回归，防止修好一个、弄坏三个。</p></div></div>
+      <div class="step"><div><b>分阶段上线</b><p>影子模式 → 辅助模式 → 自动模式，按置信度分流，见下方。</p></div></div>
+      <div class="step"><div><b>线上监控</b><p>每周看四个数：采纳率、人工修改率、单次成本、出错率。人工改过的结果补进测试集，测试集会越来越贴近真实。</p></div></div>
+      <div class="step"><div><b>沉淀成脚手架</b><p>提示词模板、评测脚本、部署配置、行业 T 值都抽出来复用。第三个同类案例的成本，应该降到第一个的三分之一。</p></div></div>
+    </div>
+
+    <h3>修复的优先级（从便宜到贵）</h3>
+    <div class="fixes"><span>补数据和上下文</span><i>→</i><span>改提示词与样例</span><i>→</i><span>加工具 / 拆步骤</span><i>→</i><span>加规则校验</span><i>→</i><span>换更强的模型</span><i>→</i><span>最后才考虑微调</span></div>
+
+    <h3>三种上线模式</h3>
+    <div class="modes">
+      <div class="mode"><b>👀 影子模式</b><p>agent 和人同时做，但只有人的结果生效。用来在真实流量上对比准确率，零风险。</p></div>
+      <div class="mode"><b>🤝 辅助模式</b><p>agent 出初稿，人审核后生效。记录人工修改率，修改率稳定低于阈值后再往下一步走。</p></div>
+      <div class="mode"><b>🤖 自动模式</b><p>高置信度的直接执行，低置信度和高风险的仍然转人工。随时可以一键退回辅助模式。</p></div>
+    </div>
+  </section>
+
+  <section id="radar">
+    <div class="eyebrow">05 / 技术雷达 · 2026 年底</div>
+    <h2>现在落地，<br/>该用什么技术？</h2>
+    <p class="body">按成熟度分三圈。原则是：<b>能用成熟技术解决的，不用前沿技术</b>。客户要的是稳定上线，不是技术炫技。</p>
+    <div class="radar">
+      <div class="ring adopt"><h4>🟢 放心用 <small>成熟、稳定，大多数项目的底座</small></h4><div class="items">
+        <div class="item"><b>结构化输出</b><p>用 JSON Schema 约束模型输出，下游系统才能可靠地接。</p></div>
+        <div class="item"><b>函数调用 / Tool use</b><p>让模型查订单、查库存、调接口，而不是凭记忆回答。</p></div>
+        <div class="item"><b>多模态文档理解</b><p>模型直接读图片、扫描件、PDF 表格，很多场景可以替代传统 OCR 流水线。</p></div>
+        <div class="item"><b>混合检索 RAG + 重排</b><p>关键词 + 向量检索，再用重排模型排序，回答附出处。</p></div>
+        <div class="item"><b>长上下文 + 提示缓存</b><p>整本手册直接放进上下文；重复部分缓存后，成本和延迟都大幅下降。</p></div>
+        <div class="item"><b>批处理 API</b><p>不需要实时返回的任务（日报、批量文案）走批处理，成本更低。</p></div>
+        <div class="item"><b>低代码工作流平台</b><p>Dify、Coze、n8n、飞书多维表格、钉钉 AI 表格，适合阶段 1–2 快速验证。</p></div>
+      </div></div>
+      <div class="ring trial"><h4>🟡 值得投入 <small>已经能用在生产，FDE 的核心竞争力</small></h4><div class="items">
+        <div class="item"><b>MCP（Model Context Protocol）</b><p>用统一协议把数据库、CRM、文档库接给 agent，一次开发、多处复用。</p></div>
+        <div class="item"><b>Agent SDK 与子 agent</b><p>如 Claude Agent SDK：带工具、权限、上下文管理的 agent 运行框架，复杂任务拆给子 agent 并行。</p></div>
+        <div class="item"><b>Skills（可复用指令包）</b><p>把行业规范、模板、脚本打包，agent 按需加载，相当于“岗位 SOP”。</p></div>
+        <div class="item"><b>代码执行沙箱</b><p>让模型写代码算数和处理数据，避免模型心算出错。</p></div>
+        <div class="item"><b>Eval 与 LLM-as-judge</b><p>自动化评测流水线，让每次改动都能量化对比。</p></div>
+        <div class="item"><b>实时语音</b><p>ASR + 模型 + TTS，用于电话客服、诊室记录、现场巡检。</p></div>
+      </div></div>
+      <div class="ring assess"><h4>🔴 谨慎试点 <small>潜力大，但还要看场景</small></h4><div class="items">
+        <div class="item"><b>Computer use / 浏览器 agent</b><p>能操作没有 API 的老系统，但速度慢，需要沙箱和审批。</p></div>
+        <div class="item"><b>长时间自主运行的 agent</b><p>能连续工作数小时，但要设计好检查点、权限和回滚。</p></div>
+        <div class="item"><b>微调</b><p>只有在提示词、检索、工具都试过之后，且有足够高质量数据时才考虑。</p></div>
+        <div class="item"><b>私有化 / 国产模型部署</b><p>医疗、金融等数据不能出域的场景需要评估，代价是要自己运维。</p></div>
+      </div></div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <div class="eyebrow">06 / 局限</div>
+    <h2>这套方法<em>不能</em>告诉你什么。</h2>
+    <p class="body">· T 值、行业默认参数是基于经验的估计，不是统计结论。每做一个真实案例，就用实测数据回填一次，这本身就是 FDE 的积累。</p>
+    <p class="body">· 它不衡量质量提升、员工体验、客户满意度这些难以货币化的收益，也不衡量组织变革的阻力。</p>
+    <p class="body">· 模型能力和价格变化很快，T 值和 API 成本大约每半年就要重新校准一次。</p>
+    <p class="body">· 数字用来开启一场对话，不是合同。真正的数字，要在两周试点之后才有。</p>
+  </section>
+</div>
+
+<footer class="author">
+  <div class="author-card">
+    <div class="avatar">J</div>
+    <div class="who">
+      <b>Juno</b>
+      <p>2025 年毕业 · 上海交通大学数学科学学院 &amp; 新加坡国立大学数学系</p>
+      <p>2025–2026 · 百亿量化私募 · 量化分析师</p>
+      <p class="now">现在：探索 FDE，把 AI 交付进真实行业</p>
+    </div>
+    <div class="links"><a href="manifesto.html">我的 FDE 宣言 →</a><a href="https://github.com/careervictor188-cmd/Juno-X" target="_blank" rel="noopener">GitHub 源码 ↗</a><span>开源 · MIT License</span></div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script>
+  // 原型表：从 data.js 生成，并列出各行业里属于这个原型的流程
+  const ex = {};
+  DATA.forEach(d => d.roles.forEach(r => r.t.forEach(t => (ex[t[2]] ||= []).push(t[0]))));
+  document.getElementById("archTable").innerHTML =
+    `<tr><th>原型</th><th>可行度 T</th><th>为什么</th><th>典型流程</th></tr>` +
+    Object.entries(ARCHETYPES).sort((a, b) => b[1].T - a[1].T).map(([k, a]) =>
+      `<tr><td><b>${a.name}</b></td><td class="num"><span class="bar" style="width:${a.T * 0.6}px;background:${a.color}"></span>${a.T}%</td><td>${a.why}</td><td class="ex">${[...new Set(ex[k] || [])].slice(0, 5).join("、")}</td></tr>`).join("");
+
+  // 示例：教培 · 学科老师
+  const role = DATA[0].roles[0];
+  let sum = 0;
+  const rows = role.t.map(([name, h, type, risk, data]) => {
+    const a = autoRate(type, risk, data); sum += h * a / 100;
+    return `<tr><td>${name}</td><td>${ARCHETYPES[type].name}</td><td class="num">${ARCHETYPES[type].T}% × ${DATA_LEVEL[data].f} × ${RISK_LEVEL[risk].f} = ${a}%</td><td class="num">${h}h × ${a}% = ${(h * a / 100).toFixed(1)}h</td></tr>`;
+  }).join("");
+  const pct = sum / 40 * 100;
+  document.getElementById("example").innerHTML =
+    `<tr><th>流程</th><th>原型</th><th>T × D × R = a</th><th>每周可接手</th></tr>${rows}
+     <tr><td colspan="3"><b>合计 ÷ 40 小时 → 岗位 AI 可接手比例</b></td><td class="num">${sum.toFixed(1)}h ÷ 40 = ${pct.toFixed(0)}%（${roleBand(pct).name}）</td></tr>`;
+</script>
+</body>
+</html>

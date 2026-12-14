@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>25 岁，我想去 AI 的最后一公里 · FDE 宣言</title>
+<link rel="stylesheet" href="style.css" />
+<style>
+  .m { max-width: 980px; margin: 0 auto; padding: 0 28px; }
+  section { padding: 96px 0; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--muted); margin-bottom: 18px; }
+  .m-hero { min-height: calc(100vh - 60px); display: flex; flex-direction: column; justify-content: center; padding: 60px 0; }
+  .m-hero h1 { font-size: clamp(40px, 7.2vw, 92px); line-height: 1.05; letter-spacing: -.035em; }
+  .m-hero .lead { font-size: clamp(17px, 1.9vw, 21px); color: #4a463f; max-width: 640px; line-height: 1.75; margin-top: 28px; }
+  .scroll-hint { margin-top: 56px; font-family: var(--mono); font-size: 12px; color: var(--muted); animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+
+  h2 { font-size: clamp(28px, 4vw, 46px); line-height: 1.2; letter-spacing: -.02em; font-weight: 800; margin-bottom: 28px; }
+  h2 em { font-style: normal; color: var(--accent); }
+  p.body { font-size: 17px; line-height: 1.9; color: #3a3731; max-width: 720px; margin-bottom: 16px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 36px; }
+  .card { background: var(--paper); border: 1.5px solid var(--line); border-radius: 18px; padding: 24px; }
+  .card .n { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 700; }
+  .card h3 { font-size: 19px; margin: 10px 0 8px; }
+  .card p { font-size: 14.5px; line-height: 1.75; color: #4a463f; }
+
+  .dark { background: var(--ink); color: var(--paper); }
+  .dark .eyebrow { color: #9a9385; }
+  .dark p.body { color: #d8d2c4; }
+  .gap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; margin: 44px 0 20px; }
+  .gap .side { border: 1.5px solid #ffffff30; border-radius: 18px; padding: 26px; }
+  .gap .side b { font-size: 22px; display: block; margin-bottom: 8px; }
+  .gap .side span { color: #b5ae9f; font-size: 14px; line-height: 1.7; }
+  .gap .bridge { font-family: var(--mono); color: var(--accent); text-align: center; font-weight: 800; font-size: 15px; }
+  .gap .bridge i { display: block; font-style: normal; font-size: 30px; margin-bottom: 4px; }
+  @media (max-width: 760px) { .gap { grid-template-columns: 1fr; } }
+
+  .roles3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 36px; }
+  @media (max-width: 760px) { .roles3 { grid-template-columns: 1fr; } }
+  .roles3 div { border-top: 3px solid var(--ink); padding-top: 16px; }
+  .roles3 .big { font-size: 54px; font-weight: 900; line-height: 1; }
+  .roles3 h3 { font-size: 18px; margin: 12px 0 6px; }
+  .roles3 p { font-size: 14.5px; color: #4a463f; line-height: 1.7; }
+
+  .beliefs { list-style: none; counter-reset: b; margin-top: 20px; }
+  .beliefs li { counter-increment: b; display: grid; grid-template-columns: 80px 1fr; gap: 16px; padding: 26px 0; border-bottom: 1px solid var(--line); }
+  .beliefs li::before { content: "0" counter(b); font-family: var(--mono); font-size: 34px; font-weight: 800; color: var(--accent); }
+  .beliefs b { font-size: 21px; display: block; margin-bottom: 6px; }
+  .beliefs span { color: #4a463f; line-height: 1.75; font-size: 15.5px; }
+
+  .assets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 32px; }
+  .asset { background: var(--paper); border-radius: 18px; padding: 22px; border: 1.5px solid var(--line); }
+  .asset .ic { font-size: 28px; }
+  .asset h3 { font-size: 17px; margin: 10px 0 6px; }
+  .asset p { font-size: 14px; color: #4a463f; line-height: 1.7; }
+  .industries { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .industries span { border: 1.5px solid var(--ink); border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 600; }
+  .industries span.next { border-style: dashed; color: var(--muted); border-color: #bdb5a4; font-weight: 400; }
+
+  .counter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 40px 0 10px; }
+  @media (max-width: 760px) { .counter { grid-template-columns: 1fr; } }
+  .counter div { border: 1.5px solid #ffffff30; border-radius: 18px; padding: 24px; }
+  .counter b { font-family: var(--mono); font-size: 56px; font-weight: 800; display: block; line-height: 1; }
+  .counter span { color: #b5ae9f; font-size: 14px; display: block; margin-top: 10px; line-height: 1.6; }
+
+  .timeline { position: relative; margin-top: 36px; padding-left: 30px; }
+  .timeline::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: 6px; width: 2px; background: #ffffff30; }
+  .tl { position: relative; padding: 0 0 30px; }
+  .tl::before { content: ""; position: absolute; left: -29px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 2px solid var(--accent); }
+  .tl.now::before { background: var(--accent); box-shadow: 0 0 0 6px #e4572e33; }
+  .tl .when { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+  .tl h3 { font-size: 19px; margin: 4px 0 6px; }
+  .tl p { color: #b5ae9f; font-size: 14.5px; line-height: 1.7; max-width: 640px; }
+
+  .letter { background: var(--paper); border-radius: 22px; padding: clamp(28px, 5vw, 56px); box-shadow: 0 30px 60px -30px #0003; position: relative; }
+  .letter p { font-size: 17px; line-height: 2; color: #2e2b26; margin-bottom: 14px; }
+  .letter .sign { text-align: right; font-family: var(--mono); color: var(--muted); font-size: 13px; margin-top: 24px; }
+  .quote { font-size: clamp(22px, 3vw, 32px); line-height: 1.6; font-weight: 700; margin: 60px 0 0; letter-spacing: -.01em; }
+  .quote small { display: block; font-size: 16px; color: var(--muted); font-weight: 400; margin-top: 14px; line-height: 1.8; }
+
+  .cta { text-align: center; padding: 100px 0 120px; }
+  .cta h2 { margin-bottom: 14px; }
+  .cta p { color: var(--muted); margin-bottom: 30px; font-size: 16px; }
+  .cta a.btn { display: inline-block; text-decoration: none; padding: 16px 30px; font-size: 16px; }
+
+  .static .m-hero { min-height: auto; padding: 120px 0 40px; }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .scroll-hint { animation: none; } }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="brand" href="index.html">AI 省钱小票</a>
+  <div class="nav-links">
+    <a href="index.html">← 计算器</a>
+    <a href="atlas.html">岗位地图</a>
+    <a href="methods.html">方法论</a>
+    <a href="manifesto.html" class="on">我的 FDE 宣言</a>
+  </div>
+</nav>
+
+<div class="m">
+  <header class="m-hero">
+    <div class="eyebrow reveal">MANIFESTO · 2026.12 · 上海</div>
+    <h1 class="reveal">25 岁，<br/>我想去 AI 的<br/><em style="font-style:normal;color:var(--accent)">最后一公里</em>。</h1>
+    <p class="lead reveal">模型每隔几个月就换一代，但大多数公司还停在“试一试”。我想做那个把 AI 带进现场、交付上线、能算清楚帮老板省了多少钱的人。</p>
+    <div class="scroll-hint reveal">↓ 往下读</div>
+  </header>
+</div>
+
+<section>
+  <div class="m">
+    <div class="eyebrow reveal">01 / 我看到的浪潮</div>
+    <h2 class="reveal">能力已经不是瓶颈，<br/><em>落地</em>才是。</h2>
+    <p class="body reveal">过去两年，AI 从能聊天变成能写代码、能调用工具、能连续工作几个小时。每一次模型更新，能做的事情都会多一大截。</p>
+    <p class="body reveal">但是走进一家真实的公司，你会看到另一幅画面：报销还在人工核对，作业还在一本本批改，研报还在一篇篇手读。技术跑得飞快，业务现场还在原地。</p>
+    <div class="cards">
+      <div class="card reveal"><div class="n">变化 A</div><h3>模型越来越强，越来越便宜</h3><p>同样的能力，价格一年降一个数量级。今天做不到的事，半年后可能就成了默认配置。</p></div>
+      <div class="card reveal"><div class="n">变化 B</div><h3>Agent 从演示走向生产</h3><p>工具调用、MCP、长任务、记忆、权限……搭一个“数字员工”需要的零件，基本都齐了。</p></div>
+      <div class="card reveal"><div class="n">变化 C</div><h3>未来是 AI 和行业深度交融</h3><p>接下来几年，每个行业都会被重写一遍。不是“用不用 AI”，而是“谁先把 AI 用进流程里”。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="m">
+    <div class="eyebrow reveal">02 / 为什么是 FDE</div>
+    <h2 class="reveal">中间缺的那个人，<br/>叫 <em>Forward Deployed Engineer</em>。</h2>
+    <p class="body reveal">FDE 驻在客户那里，把模糊的业务问题翻译成能跑起来的 LLM / agent 系统，并交付上线。要的是工程能力、对模型边界的判断、和客户沟通；不要的是发论文、做算法创新。</p>
+    <div class="gap reveal">
+      <div class="side"><b>🧠 模型的能力</b><span>强大、通用、更新很快，但不懂你的业务、你的数据、你的流程。</span></div>
+      <div class="bridge"><i>⟷</i>FDE</div>
+      <div class="side"><b>🏢 业务的现场</b><span>痛点真实、预算真实，但说不清要什么，也不知道 AI 能做到哪一步。</span></div>
+    </div>
+    <p class="body reveal">我不再按“岗位职责”去想自己能做什么，而是按“面”去想：<b style="color:var(--paper)">我懂某个行业的问题，并且能把 agent 交付进去。</b></p>
+  </div>
+</section>
+
+<section>
+  <div class="m">
+    <div class="eyebrow reveal">03 / 我的三条腿</div>
+    <h2 class="reveal">手、嘴、眼，<br/>互相支撑。</h2>
+    <div class="roles3">
+      <div class="reveal"><div class="big">手</div><h3>FDE / agent 开发</h3><p>主线，也是收入来源。到真实现场交付，每个案例都给出上线前后的对比数据。</p></div>
+      <div class="reveal"><div class="big">嘴</div><h3>AI 科技自媒体</h3><p>做记录，不做科普。每周一篇 build log、一篇行业思考，让大家看到我是真的在交付，不是在做演示。</p></div>
+      <div class="reveal"><div class="big">眼</div><h3>持续看前沿</h3><p>关注模型、工具和落地案例，这是判断力的来源：什么值得做，什么半年后就不用做了。</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="m">
+    <div class="eyebrow reveal">04 / 我相信的五件事</div>
+    <h2 class="reveal">写下来，<br/>以后拿来对照。</h2>
+    <ol class="beliefs">
+      <li class="reveal"><div><b>交付比演示值钱。</b><span>Demo 只能拿来展示，系统上线了才算数。能上线、有人每天用，才叫做完。</span></div></li>
+      <li class="reveal"><div><b>每个案例都要有一个数字。</b><span>原来人工 4 小时，现在 20 分钟，准确率多少。量化训练让我习惯先看数据再下结论，回测思维其实就是 eval 思维。</span></div></li>
+      <li class="reveal"><div><b>深度胜过数量。</b><span>与其铺十个行业，不如先把三个行业做透。一个群的价值在于密度，不在于人数。</span></div></li>
+      <li class="reveal"><div><b>脚手架才是资产。</b><span>做 100 个 agent 是过程，沉淀下来的模板、评测框架和部署脚本，能让第三个案例的成本降到第一个的三分之一。</span></div></li>
+      <li class="reveal"><div><b>问自己那个问题。</b><span>“这个东西，我能拿着它去跟一个陌生老板说，我帮你省了多少钱吗？” 能，就做深；不能，就当练手，别超过一天。</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="m">
+    <div class="eyebrow reveal">05 / 我带来什么</div>
+    <h2 class="reveal">不是从零开始，<br/>是<em>换一个战场</em>。</h2>
+    <div class="assets">
+      <div class="asset reveal"><div class="ic">∑</div><h3>数学与统计</h3><p>知道模型什么时候可信，什么时候只是运气好。</p></div>
+      <div class="asset reveal"><div class="ic">📊</div><h3>量化的严谨</h3><p>回测、归因、过拟合，这些习惯直接迁移到 agent 的评测上。</p></div>
+      <div class="asset reveal"><div class="ic">🎤</div><h3>讲课能力</h3><p>能把技术讲给不懂技术的人听，这正是 FDE 每天要做的事。</p></div>
+      <div class="asset reveal"><div class="ic">🏃</div><h3>职场经历</h3><p>经历过真实的组织和业务，知道一个需求从提出到上线要过多少道坎。</p></div>
+    </div>
+    <p class="body reveal" style="margin-top:36px">先从三个进得去的行业开始：</p>
+    <div class="industries reveal"><span>📚 教培</span><span>💊 医药</span><span>📈 量化</span><span class="next">→ 消费</span><span class="next">→ 制造</span><span class="next">→ …</span></div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="m">
+    <div class="eyebrow reveal">06 / 接下来一年</div>
+    <h2 class="reveal">一年，<em>100 个 agent</em>。</h2>
+    <p class="body reveal">节奏是每月 2 个深度案例、4 个练手。深度案例 3–5 天，必须有真实用户和对比数据；练手一天内做完，当作内容素材。</p>
+    <div class="counter">
+      <div class="reveal"><b data-count="100">0</b><span>个 agent<br/>是过程</span></div>
+      <div class="reveal"><b data-count="20">0</b><span>个拿得出手的深度案例<br/>是作品</span></div>
+      <div class="reveal"><b data-count="1">0</b><span>套可复用的 agent 脚手架<br/>是资产</span></div>
+    </div>
+    <div class="timeline">
+      <div class="tl now reveal"><div class="when">现在 · 12 月中 – 1 月</div><h3>看清方向，做出第一个深度案例</h3><p>读 50 条 FDE / agent 开发的 JD，整理出能力清单；给教培业务做一个能读错题、生成学情报告的 agent；写 8 篇内容。</p></div>
+      <div class="tl reveal"><div class="when">2 月 · 春节后</div><h3>集中面试，做第三个案例</h3><p>医药或量化方向的深度案例；建第一个「AI 落地 / FDE 探索」社群。</p></div>
+      <div class="tl reveal"><div class="when">3 – 6 月</div><h3>进入稳定节奏</h3><p>每月 2 深 4 浅；用工作里的真实场景喂内容，让社群自然生长。</p></div>
+      <div class="tl reveal"><div class="when">2027 年底</div><h3>成为一个能被信任的 FDE</h3><p>别人提到“AI 落地”，会想到我；手里有案例、有数据、有一套自己的方法。</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="m">
+    <div class="eyebrow reveal">07 / 写给 25 岁的自己</div>
+    <div class="letter reveal">
+      <p>25 岁，经历过职场，也比以前更清楚自己想要什么。</p>
+      <p>我知道这一波浪潮不会等人。模型每隔几个月就换一代，今天的新技能，明年可能就是基本功。焦虑没有用，唯一有用的是每周都真的做出一点东西。</p>
+      <p>我不想只站在岸上解读这个浪潮，而是想下水，到每一个具体的行业里去，和一线的人坐在一起，把他们每天重复的那 4 个小时，变成 20 分钟。</p>
+      <p>希望一年后再看这页的时候，上面每一条都能对上一个真实的案例、一个真实的数字、一个真实被帮到的人。</p>
+      <div class="sign">— Juno，写于 2026 年 12 月，上海</div>
+    </div>
+    <div class="quote reveal">一个人，也要走很远的路。<small>但走得远的前提，是知道什么时候该借力：资源是用来用的，不是用来证明自己不需要的。</small></div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="m">
+    <h2 class="reveal">你手上有没有一个<br/><em>想交给 agent</em> 的流程？</h2>
+    <p class="reveal">用计算器先算一笔账。算得过来，我们就聊聊。</p>
+    <a class="btn primary reveal" href="index.html">🧾 打一张你的省钱小票 →</a>
+  </div>
+</section>
+
+<footer class="author">
+  <div class="author-card">
+    <div class="avatar">J</div>
+    <div class="who">
+      <b>Juno</b>
+      <p>2025 年毕业 · 上海交通大学数学科学学院 &amp; 新加坡国立大学数学系</p>
+      <p>2025–2026 · 百亿量化私募 · 量化分析师</p>
+      <p class="now">现在：探索 FDE，把 AI 交付进真实行业</p>
+    </div>
+    <div class="links"><a href="manifesto.html">我的 FDE 宣言 →</a><a href="https://github.com/careervictor188-cmd/Juno-X" target="_blank" rel="noopener">GitHub 源码 ↗</a><span>开源 · MIT License</span></div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("in");
+    e.target.querySelectorAll("[data-count]").forEach(countUp);
+    io.unobserve(e.target);
+  }), { threshold: .15 });
+  document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
+  // 保底：首屏立即显示；不支持 IntersectionObserver 或加了 ?static 时全部直接显示
+  document.querySelectorAll(".m-hero .reveal").forEach(el => el.classList.add("in"));
+  if (!("IntersectionObserver" in window) || location.search.includes("static"))
+    { document.documentElement.classList.add("static"); document.querySelectorAll(".reveal").forEach(el => { el.classList.add("in"); el.querySelectorAll("[data-count]").forEach(countUp); }); }
+  function countUp(el) {
+    const to = +el.dataset.count, t0 = performance.now(), dur = 1400;
+    const step = t => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+</script>
+</body>
+</html>
