@@ -2,7 +2,7 @@
 
 > 把一个岗位的重复工作交给 agent，三年能帮老板省多少钱？
 
-🌐 在线体验：**https://careervictor188-cmd.github.io/Juno-X/**
+🌐 在线体验：**https://junoxwu.github.io/Juno-X/**
 
 一个给 FDE（Forward Deployed Engineer）用的 AI 落地 ROI 计算器：选行业、选岗位、勾流程、调参数，打出一张省钱小票，并给出这个岗位定制的三阶段落地路线。
 
